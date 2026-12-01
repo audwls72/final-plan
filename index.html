@@ -613,7 +613,7 @@ function viewPlan(){
   const g0 = new Date(Math.min(first, pd(today) < first && (first - pd(today)) < 7*864e5 ? pd(today) : first));
   g0.setDate(g0.getDate() - ((g0.getDay() + 6) % 7));
   const g1 = new Date(last); g1.setDate(g1.getDate() + (7 - g1.getDay()) % 7);
-  const tot = {}; C.days.forEach(x => x.items.forEach(i => { if (!i.exam) tot[i.s] = (tot[i.s]||0) + i.h; }));
+  const tot = {}; C.days.filter(x => x.d >= today).forEach(x => x.items.forEach(i => { if (!i.exam) tot[i.s] = (tot[i.s]||0) + i.h; }));
   const dn = calDone();
   let cells = "";
   for (let dt = new Date(g0); dt <= g1; dt.setDate(dt.getDate() + 1)) {
@@ -640,7 +640,7 @@ function viewPlan(){
   $("#view").innerHTML = `
     <div class="calhead"><h1>📅 D-DAY 캘린더</h1><span class="rev">${esc(C.rev || "")}</span></div>
     <div class="phases">${Object.entries(C.phases).map(([n, t]) => `<span style="--pc:${PHC[n]}"><i></i>${n < 4 ? "Phase " + n + " · " : ""}${esc(t)}</span>`).join("")}</div>
-    <div class="legend">${order.map(id => `<span style="--c:${S[id].color}">${esc(S[id].abbr)}<em>${tot[id]}h</em></span>`).join("")}</div>
+    <div class="legend"><span style="--c:var(--sub)">오늘부터 남은 계획</span>${order.map(id => `<span style="--c:${S[id].color}">${esc(S[id].abbr)}<em>${tot[id]}h</em></span>`).join("")}</div>
     <div class="cal"><div class="calgrid">
       ${["월","화","수","목","금","토","일"].map((w, n) => `<div class="dow${n === 5 ? " sat" : n === 6 ? " sun" : ""}">${w}</div>`).join("")}
       ${cells}
