@@ -216,6 +216,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .cell{position:relative;min-height:112px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--line);padding:6px 6px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;transition:.15s;overflow:hidden}
 .cell::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--pc,transparent)}
 .cell.empty{opacity:.25;cursor:default}
+.cell.blank{visibility:hidden}
 .cell:not(.empty):hover{border-color:#3a4060;transform:translateY(-2px)}
 .cell.past{opacity:.45}
 .cell.sel{border-color:var(--neon2);box-shadow:0 0 0 1px var(--neon2),0 0 22px rgba(34,211,238,.25)}
@@ -610,7 +611,7 @@ function viewPlan(){
   const today = ymd(new Date());
   if (!CALSEL || !byDate[CALSEL]) CALSEL = byDate[today] ? today : (today < C.days[0].d ? C.days[0].d : C.days[C.days.length-1].d);
   // grid from Monday on/before (first - 2 days) to Sunday on/after last
-  const g0 = new Date(Math.min(first, pd(today) < first && (first - pd(today)) < 7*864e5 ? pd(today) : first));
+  const g0 = new Date(first);
   g0.setDate(g0.getDate() - ((g0.getDay() + 6) % 7));
   const g1 = new Date(last); g1.setDate(g1.getDate() + (7 - g1.getDay()) % 7);
   const tot = {}; C.days.filter(x => x.d >= today).forEach(x => x.items.forEach(i => { if (!i.exam) tot[i.s] = (tot[i.s]||0) + i.h; }));
@@ -620,7 +621,7 @@ function viewPlan(){
     const k = ymd(dt), x = byDate[k], wd = dt.getDay();
     const cls = (wd === 6 ? " sat" : wd === 0 ? " sun" : "");
     const mo = (dt.getDate() === 1 || k === ymd(g0)) ? `<span class="mo">${dt.getMonth()+1}월</span>` : "";
-    if (!x) { cells += `<div class="cell empty${cls}${k === today ? " today" : ""}"><div class="dn"><b>${mo}${dt.getDate()}</b></div></div>`; continue; }
+    if (!x) { cells += dt < first ? `<div class="cell empty blank"></div>` : `<div class="cell empty${cls}${k === today ? " today" : ""}"><div class="dn"><b>${mo}${dt.getDate()}</b></div></div>`; continue; }
     const boss = x.items.some(i => i.exam);
     const tasks = x.items.map((i, n) => ({i, n})).filter(o => !o.i.exam);
     const allok = tasks.length && tasks.every(o => dn[k + "#" + o.n]);
