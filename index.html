@@ -586,13 +586,13 @@ function viewLib(sel){
     <div class="liblist" style="--c:${cur.color};margin-bottom:18px">${pdfList(cur.id).map(p => `
       <button class="libitem" onclick="location.hash='#/p/${cur.id}/${encodeURIComponent(p.id)}'">
         <span class="no">PDF</span><span class="tt">${esc(p.title)}</span><span class="st">${(p.size/1e6).toFixed(1)}MB · 열기 →</span></button>`).join("")}</div>
-    <div class="label" style="margin:4px 2px 8px">📒 강의별 노트</div>` : ""}
-    <div class="liblist" style="--c:${cur.color}">${cur.chapters.filter(c => !c.lab).map(c => {
+    ` : ""}
+    ${pdfList(cur.id).length ? "" : `<div class="liblist" style="--c:${cur.color}">${cur.chapters.filter(c => !c.lab).map(c => {
       const has = hasNote(cur.id, c.id);
       return `<button class="libitem ${has ? "" : "off"}" ${has ? `onclick="location.hash='#/n/${cur.id}/${encodeURIComponent(c.id)}'"` : "disabled"}>
         <span class="no">${esc(c.id)}</span><span class="tt">${esc(c.title)}</span>
         <span class="st">${has ? "열기 →" : c.noted ? "사이트 업로드 전" : "정리 전"}</span></button>`; }).join("")}
-    </div>`;
+    </div>`}`;
 }
 
 const LS_CAL = "fq-cal";
